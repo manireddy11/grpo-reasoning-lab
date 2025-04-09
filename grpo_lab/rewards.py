@@ -20,3 +20,13 @@ def verifiable_reward(completion, answer, format_bonus=0.1):
     has_format = format_bonus if "####" in str(completion) else 0.0
     reward = correct + has_format
     return reward, {"correct": correct, "format": has_format, "extracted": extracted}
+
+def group_advantages(rewards, eps=1e-6):
+    """Normalize rewards within each group: (rewards - mean) / (std + eps).
+
+    rewards: Tensor of shape (batch, group_size). Returns same shape.
+    """
+    rewards = rewards.float()
+    mean = rewards.mean(dim=-1, keepdim=True)
+    std = rewards.std(dim=-1, keepdim=True, unbiased=False)
+    return (rewards - mean) / (std + eps)
